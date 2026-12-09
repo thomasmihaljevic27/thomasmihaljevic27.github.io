@@ -41,7 +41,7 @@
   <div class="row paper-head">
     <div class="marker">Project</div>
     <div>
-      <a class="back" href="/#research">← Research and projects</a>
+      <a class="back" href="/#research">← Research</a>
       <h1>NHL Trade Market Efficiency Model</h1>
       <p class="standfirst">A net-present-value framework that prices players, draft picks, and prospects in a single currency, so that any historical trade can be re-priced using only what was known on the day it was made.</p>
 
@@ -60,9 +60,9 @@
       <div class="marker">The question</div>
       <div class="prose">
         <p>Do NHL front offices trade rationally?</p>
-        <p>The difficulty in answering that is that a trade exchanges assets of different kinds. A team might give up a forward under contract and receive a first-round pick and an unsigned prospect in return. Whether that was a good exchange is usually argued rather than measured, because a player, a pick, and a prospect have no common unit.</p>
-        <p>This project builds one. Every asset is expressed as projected surplus in dollars: the value of the production it is expected to deliver, minus what it costs against the salary cap, discounted over the relevant horizon. Once every asset carries a price in the same currency, each historical trade can be re-priced on the information available on the trade date and the model's verdict compared against what actually happened afterward. Persistent gaps between price paid and value received, concentrated in particular types of trade or particular asset classes, are evidence of systematic mispricing.</p>
-        <p>The general problem is not specific to hockey. It is how to price heterogeneous assets in a thin market where the same participants transact repeatedly and the terms of every deal are observable.</p>
+        <p>A trade usually exchanges assets of different kinds. A club might give up a forward under contract and receive a first-round pick and an unsigned prospect. Whether that exchange was a good one is usually argued instead of measured, because a player, a pick, and a prospect have no common unit.</p>
+        <p>This project builds that unit. Every asset is expressed as a net present value in dollars, which is the value of the performance it is expected to deliver, less its cost against the salary cap, discounted to the valuation date. With every asset priced on the same scale, each historical trade is re-priced on the information available on the trade date, and that price is compared with what each club received afterward. Gaps between the price paid and the value received that persist in particular types of trade or asset classes are evidence of systematic mispricing.</p>
+        <p>The same problem arises in any thin market where the same participants trade repeatedly and the terms of every deal are observable.</p>
       </div>
     </div>
   </section>
@@ -72,28 +72,28 @@
     <div class="row sec">
       <div class="marker">The model</div>
       <div class="prose">
-        <p>The player valuation model takes any NHL contract at any valuation date and returns a present value in surplus dollars. It runs in five steps.</p>
+        <p>The player valuation model estimates the net present value of any NHL contract at any valuation date in five steps.</p>
 
         <h3>1. Measure current production</h3>
-        <p>Each valuation starts from a weighted average of the seasons preceding the valuation date, so that a single unusual year does not set the price. Seasons below a minimum games-played threshold are screened out.</p>
+        <p>Each valuation starts from a weighted average of the seasons before the valuation date, so that a single unusual year does not set the price. Seasons below a minimum games-played threshold are screened out.</p>
 
-        <h3>2. Denoise and mean-revert</h3>
-        <p>A short sample over-trusts a hot or cold stretch, so the model builds a second, independent estimate of where a player of this type and age typically sits and pulls the baseline partway toward it. That estimate comes from a comparable-player search: every qualifying player-season is profiled on how his production is distributed across even-strength offence and defence, special teams and shooting, along with his usage, level, and recent trend. Candidates are weighted continuously by similarity rather than cut to a shortlist, and the rate at which weight decays with distance is estimated from the data rather than chosen.</p>
-        <p>Matching happens at a single age rather than across whole career trajectories. Profiling full careers would admit only players whose careers lasted long enough to profile, which would pull a struggling 22-year-old toward the level of the 22-year-olds who went on to long careers. Matching at one age keeps everyone who logged a qualifying season at that age, including players out of the league three years later.</p>
-        <p>The weight given to a player's own recent form versus the comparable norm is estimated by cross-validation, not set by hand.</p>
+        <h3>2. Pull toward comparable players</h3>
+        <p>A short sample gives too much weight to a hot or cold stretch. A second, independent estimate of where a player of this type and age typically sits is therefore built, and the starting level is pulled partway toward it. That estimate comes from a comparable-player search. Every qualifying player-season is profiled on how his production is distributed across even-strength offence and defence, special teams, and shooting, along with his usage, level, and year-over-year change. Every candidate is weighted by similarity instead of being cut to a shortlist, and the rate at which the weight falls with distance is estimated from the data.</p>
+        <p>Comparable players are matched at a single age. Matching on whole careers would admit only players whose careers lasted long enough to profile, which would pull a struggling 22-year-old toward the level of the 22-year-olds who went on to long careers. Matching at one age keeps everyone who logged a qualifying season at that age, including players who were out of the league three years later.</p>
+        <p>The weight on a player's own recent performance versus the comparable players' level is estimated by cross-validation.</p>
 
         <h3>3. Project forward on an aging curve</h3>
-        <p>Future contract seasons are projected on an age-conditional pattern built from the same weighted comparables, so a player ages on the observed trajectories of players who resembled him at his age. The curve is built from within-player season-over-season changes rather than by differencing age groups, which would be contaminated by survivorship: if weaker players leave the league by 26, the average 26-year-old looks better than any individual 25-year-old actually became, purely through who dropped out.</p>
-        <p>Graded on held-out careers against the naive alternative of holding every player flat, the curve cuts average projection error by roughly 15 percent one year out and 18 percent six years out. The margin widens with distance, because "no change" degrades the further ahead you look.</p>
+        <p>Future seasons are projected on an aging curve built from the same weighted comparable players, so a player ages as the players who resembled him at his age did. Comparing the average player at each age would be biased by survivorship. If weaker players leave the league by 26, the average 26-year-old looks better than the same group of 25-year-olds became, only because of who dropped out. The curve is, therefore, built from each player's own change from one season to the next.</p>
+        <p>On careers left out of the estimation, the curve lowers average projection error by roughly 15 percent one season ahead and 18 percent six seasons ahead, compared with holding every player at his current level. The gain grows with distance because a forecast of no change becomes less accurate the further ahead the projection runs.</p>
 
         <h3>4. Price end-of-contract rights</h3>
-        <p>A contract expiring into unrestricted free agency is worth nothing further to the club. One expiring into restricted free agency is, because the club keeps exclusive negotiating rights at a price set by the collective agreement rather than by open-market bidding. The model walks the projection through those controlled years and prices each against the formula in force that season.</p>
-        <p>Each controlled year is then weighted by the observed probability that a club actually extends a qualifying offer to a player of that projected quality, estimated from 1,231 real qualify-or-walk decisions. An earlier version assumed clubs retain a player whenever the projected value exceeds the cost, which caught only 18 percent of the cases where clubs actually walked away. Calibrating to observed behaviour instead materially lowers terminal values for marginal players.</p>
+        <p>A contract that ends in unrestricted free agency has no further value to the club. A contract that ends in restricted free agency keeps some, because the club holds exclusive negotiating rights at a price set by the collective bargaining agreement instead of by open-market bidding. The projection is carried through those control seasons, and each season is priced at the formula in force that season.</p>
+        <p>Each control season is then weighted by the probability that a club extends a qualifying offer to a player of that projected quality, estimated from 1,231 observed qualify-or-walk decisions. A rule that keeps a player whenever his projected value exceeds his cost was tested and rejected. It identified only 18 percent of the cases where clubs let the player go. Weighting by observed decisions lowers the terminal value of marginal players.</p>
 
         <h3>5. Discount to present value</h3>
-        <p>Two factors discount future seasons: the probability that the player's career ends before the season arrives, estimated by quality tier and age band, and the growth of the salary cap, which erodes the relative value of a fixed future dollar.</p>
-        <p>The discount rate deliberately excludes any allowance for managerial short-termism. Building a general manager's impatience into the model's own discount rate would make it impossible for the back-test to detect managers over-discounting the future. The rate is built from fundamentals only, so any short-termism in the data has to surface as a result.</p>
-        <p>Goaltenders run a plainer version of the same chain and are priced on a separately fitted rate, because goaltender performance persists poorly from season to season and the skater rate does not transfer.</p>
+        <p>Each future season is weighted by the probability that the player is still playing that season and discounted at 3 percent a year. The salary cap is assumed to grow 3 percent a year, which lowers the weight of a fixed future cap hit.</p>
+        <p>The back-test is meant to detect general managers who discount the future too heavily, so the discount rate includes no allowance for managerial impatience. Any short-termism in the trade data must then appear as a result.</p>
+        <p>Goaltenders are valued with a simpler version of the same steps and priced on a separately fitted price line, because goaltender performance persists poorly from season to season.</p>
       </div>
     </div>
   </section>
@@ -103,14 +103,13 @@
     <div class="row sec">
       <div class="marker">Data</div>
       <div class="prose">
-        <p>Four sources, three of them assembled for this project.</p>
+        <p>The project draws on four main sources, three of them assembled for it.</p>
         <ul class="ledger">
-          <li><span class="k">Contracts and trades</span><span>A commercial contract database supplies the terms of every NHL contract, and its trade ledger covers 980 trades from 2018 through 2026, collapsing into 946 distinct trade events.</span></li>
+          <li><span class="k">Contracts and trades</span><span>A commercial contract database has the terms of every NHL contract, and its trade ledger covers 980 trades from 2018 through 2026, which collapse into 946 distinct trade events.</span></li>
           <li><span class="k">Player production</span><span>Wins above replacement, from the published model maintained by Patrick Bacon at hockeystats.com.</span></li>
-          <li><span class="k">Trade-protection clauses</span><span>No-trade and no-movement status is absent from the contract database, so it was scraped from a public salary-cap reference: roughly 1,700 players and 15,261 contract-seasons, at a 97.7 percent hit rate on target players, cross-checked against a second independent source with 93.4 percent agreement and disagreements resolved by hand.</span></li>
+          <li><span class="k">Trade-protection clauses</span><span>The contract database does not record no-trade and no-movement clauses, so they were scraped from a public salary-cap reference for roughly 1,700 players and 15,261 contract-seasons. The scrape matched 97.7 percent of target players and agreed with a second independent source on 93.4 percent of them, with disagreements resolved by hand.</span></li>
           <li><span class="k">A self-built game-level database</span><span>Raw play-by-play and shift data for 11,870 games from 2017-18 through 2025-26, or 427,241 player-game observations, scraped from the NHL's public API.</span></li>
         </ul>
-        <p>The player model currently prices 2,909 contracts, reproduced independently on two machines.</p>
       </div>
     </div>
   </section>
@@ -121,12 +120,12 @@
       <div class="marker">Validation</div>
       <div class="prose">
         <h3>The circularity problem</h3>
-        <p>Every valuation in the model is built from one wins-above-replacement measure, and the market rate converting wins into dollars is fitted on that same measure. Checking the model against anything else derived from it would only demonstrate that it agrees with itself. A real check needs a measure of on-ice performance with none of the original model's inputs in it.</p>
+        <p>Every valuation is built from one wins-above-replacement (WAR) measure, and the price line that converts wins into dollars is fitted on the same measure. A check against anything derived from WAR would only show that the model agrees with itself. A valid check needs a measure of on-ice performance that shares none of the model's inputs.</p>
 
         <h3>An independent benchmark</h3>
-        <p>So I built one. Game Value is a game-level performance score constructed from raw league play-by-play using shot quality, on-ice events, and penalties, sharing no model and no data source with the WAR measure. It was written for a separate purpose, splitting a traded player's season across his two clubs, and serves here as an outside check. Aggregated to team-seasons, it explains 58.3 percent of the variance in real goal differential, having been fitted to nothing.</p>
-        <p>Scoring the model's production baseline against what players actually did that season, measured by Game Value, gives a correlation of 0.58 across roughly 6,000 player-seasons, holding between 0.55 and 0.61 in every one of nine seasons and landing in the same band across three variants of the benchmark. Both sides are measured in wins, so the dollar conversion never touches the outcome.</p>
-        <p>This is convergent validity rather than proof that the dollar value of a win is correct, and no threshold was set after the fact.</p>
+        <p>Game Value is a game-level performance score built for this project from raw league play-by-play, using shot quality, on-ice events, and penalties. It shares no model and no data source with WAR. It was first written to split a traded player's season between his two clubs and is used here as an outside check. Aggregated to team-seasons, it explains 58.3 percent of the variance in goal differential without being fitted to goal differential.</p>
+        <p>The correlation between the model's starting level and each player's Game Value in the same season is 0.58 across roughly 6,000 player-seasons. It stays between 0.55 and 0.61 in all nine seasons and in the same range for three versions of the benchmark. Both measures are in wins, so the dollar conversion plays no part in the check.</p>
+        <p>This result is evidence of convergent validity; it does not show that the dollar price of a win is correct. No threshold was set after the fact.</p>
       </div>
     </div>
   </section>
@@ -137,13 +136,13 @@
       <div class="marker">Status</div>
       <div class="prose">
         <ul class="progress">
-          <li><span class="state">Complete</span><p>Player valuation model, covering 2,909 contracts</p></li>
-          <li><span class="state">Complete</span><p>Independent benchmark and circularity validation</p></li>
-          <li><span class="state">In progress</span><p>Draft-pick valuation: curve fitted with bootstrapped intervals, pricing of actual traded picks outstanding</p></li>
-          <li><span class="state pending">Next</span><p>Prospect valuation: league-to-NHL translation factors assembled, component not yet built</p></li>
-          <li><span class="state pending">Next</span><p>Retention and trade-clause pricing</p></li>
-          <li><span class="state pending">Next</span><p>Mid-season trade allocation, splitting a traded player's value around the trade date</p></li>
-          <li><span class="state pending">Final</span><p>The back-test: re-price every trade on information available at the time and compare against realized outcomes</p></li>
+          <li><span class="state">Complete</span><p>Player valuation model for skaters and goaltenders</p></li>
+          <li><span class="state">Complete</span><p>Independent benchmark and circularity check</p></li>
+          <li><span class="state">Complete</span><p>Draft-pick valuation: the pick-value curve and the value of every traded pick</p></li>
+          <li><span class="state">Complete</span><p>Prospect valuation from draft position, production adjusted to NHL terms, and age</p></li>
+          <li><span class="state">Complete</span><p>The back-test: every trade re-priced on information available on the trade date and compared with realized outcomes</p></li>
+          <li><span class="state">Complete</span><p>Findings: which player and trade characteristics are associated with clubs overpaying</p></li>
+          <li><span class="state">In progress</span><p>Thesis write-up, with the chapters on the three valuation models and the findings drafted and the introduction, discussion, and conclusion still to write</p></li>
         </ul>
       </div>
     </div>
@@ -154,13 +153,12 @@
     <div class="row sec">
       <div class="marker">Limitations</div>
       <div class="prose">
-        <p>Three are worth stating plainly.</p>
         <h3>Selection</h3>
-        <p>A trade happens only when two clubs agree, so observed trades are a selected sample and the trades that were never made cannot be observed. This is structural rather than fixable.</p>
+        <p>A trade happens only when two clubs agree, so observed trades are a selected sample, and the trades that were never made cannot be observed. The available data cannot correct for this.</p>
         <h3>Structural parameters</h3>
-        <p>No individual player's own future ever reaches his own valuation, but the comparable bank, the aging pattern, the market rate, and the retirement-risk table are each fitted on the full panel and applied backwards. What crosses the line is a population regularity rather than player-specific information, and it is documented as such.</p>
+        <p>No player's own future seasons enter his own valuation. However, the comparable-player bank, the aging curve, the price line, and the retirement-risk table are each fitted on the full panel and applied to earlier valuation dates. The information that crosses the valuation date is a league-wide pattern, not player-specific information, and it is documented as such.</p>
         <h3>Benchmark coverage</h3>
-        <p>Agreement between the model and the independent benchmark is strong for forwards and weak for defencemen, a known limit of reading defensive play off shot and shift data.</p>
+        <p>Agreement between the model and the independent benchmark is strong for forwards and weak for defencemen, because defensive play is hard to measure from shot and shift data.</p>
       </div>
     </div>
   </section>

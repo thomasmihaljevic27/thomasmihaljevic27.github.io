@@ -35,6 +35,11 @@ Hosted on GitHub Pages at thomasmihaljevic27.github.io / tmihalje.com.
 - Phone nav (≤480px) hides Skills and Contact (`hide-sm`, `hide-xs`); the name must stay on
   one line. Re-check at 320/360px if nav items are added.
 - Recruiter-first hierarchy: Experience before Research
+- Homepage sections have no `<h2>`; the left `.marker` is each section's only label. The intro has
+  no marker, and CSS pins its content to the second column. Don't re-add either.
+- Research cards on the homepage have no tag chips, and their page link reads "Read more".
+- NHL project page Status list: take it from `00_STATE/PROJECT_STATE.md` and `WORK_QUEUE.md` in the
+  `thomasmihaljevic27/xnpv-model` repo, never from memory. Don't publish findings figures unless asked.
 
 ## How to run locally
 Static site, no build step:

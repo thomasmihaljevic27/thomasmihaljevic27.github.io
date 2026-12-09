@@ -84,7 +84,14 @@ p,li,dd{text-wrap:pretty}
 
 /* ---------- intro ---------- */
 .intro{padding:4.5rem 0 3.2rem}
-@media (max-width:860px){.intro{padding:2.75rem 0 2.5rem}}
+/* The intro has no marker, so its one child would otherwise drop into the
+   narrow label column. Pin it to the content column so the name lines up
+   with the section text below. */
+.intro > :only-child{grid-column:2}
+@media (max-width:860px){
+  .intro{padding:2.75rem 0 2.5rem}
+  .intro > :only-child{grid-column:auto}
+}
 h1{font-family:var(--serif);font-weight:600;
   font-size:clamp(2.4rem,6vw,3.6rem);line-height:1.06;
   letter-spacing:-.022em;margin:0 0 1.1rem}
