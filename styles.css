@@ -158,15 +158,17 @@ h2{font-family:var(--serif);font-weight:600;font-size:1.4rem;line-height:1.22;
 .skill p{margin:0;font-size:1rem;line-height:1.55}
 
 /* education */
-.hist{margin:0;padding:0;list-style:none;max-width:44rem}
-.hist li{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:0 1.6rem;
-  padding:1.05rem 0;border-top:1px solid var(--rule)}
+/* Same layout as .job-head: name left, dates right on one baseline,
+   description full-width below. The date wraps under the name only
+   if the row runs out of room. */
+.hist{margin:0;padding:0;list-style:none;max-width:46rem}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:baseline;gap:0 1rem;padding:1.05rem 0;border-top:1px solid var(--rule)}
 .hist li:first-child{border-top:none;padding-top:.2rem}
-@media (max-width:560px){.hist li{grid-template-columns:1fr;gap:.2rem}}
 .hist .yr{font-family:var(--label);font-size:.78rem;letter-spacing:.06em;
-  color:var(--ink-3);padding-top:.3rem;font-variant-numeric:tabular-nums}
+  color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist .what{margin:0;font-weight:500}
-.hist .what span{display:block;color:var(--ink-2);font-size:.95rem;font-weight:400}
+.hist .desc{flex-basis:100%;margin:0;color:var(--ink-2);font-size:.95rem}
 
 /* contact */
 .contact{display:flex;flex-wrap:wrap;gap:1.6rem 3rem}
